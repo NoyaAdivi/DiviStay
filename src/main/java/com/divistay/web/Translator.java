@@ -75,6 +75,7 @@ public class Translator {
         literal("Choose how to split the cost.", "err.chooseSplit");
         literal("Add at least one person to the group.", "err.addPerson");
         rule("A group can have up to (\\d+) people\\.", "err.maxPeople");
+        literal("DiviStay is busy right now. Please try again in a little while.", "err.busy");
         rule("The rooms you chose sleep (\\d+) people, but the group has (\\d+)\\. Add another room\\.", "err.capacity");
         rule("\"(.+)\" is not a valid email\\.", "err.badEmail");
         rule("(.+) appears twice in the group\\.", "err.duplicateEmail");

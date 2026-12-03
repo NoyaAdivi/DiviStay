@@ -1,6 +1,7 @@
 package com.divistay.repo;
 
 import com.divistay.domain.BookingGroup;
+import com.divistay.domain.DomainException;
 
 import java.util.Comparator;
 import java.util.List;
@@ -15,10 +16,25 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class InMemoryBookingGroupRepository implements BookingGroupRepository {
 
+    /** Groups live in memory, so there is a ceiling. Finished groups make room first. */
+    static final int MAX_GROUPS = 2000;
+
     private final Map<String, BookingGroup> groups = new ConcurrentHashMap<>();
 
     @Override
-    public void save(BookingGroup group) {
+    public synchronized void save(BookingGroup group) {
+        if (!groups.containsKey(group.id()) && groups.size() >= MAX_GROUPS) {
+            groups.values().stream()
+                    .filter(g -> g.status().isFinished())
+                    .sorted(Comparator.comparing(BookingGroup::createdAt))
+                    .limit(groups.size() - MAX_GROUPS + 1L)
+                    .map(BookingGroup::id)
+                    .toList()
+                    .forEach(groups::remove);
+            if (groups.size() >= MAX_GROUPS) {
+                throw new DomainException("DiviStay is busy right now. Please try again in a little while.");
+            }
+        }
         groups.put(group.id(), group);
     }
 
